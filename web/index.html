@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SysPet</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mood="happy">
+  <main>
+    <h1 id="name">SysPet</h1>
+
+    <!-- The pet: face, sentence, and the reason for the mood -->
+    <section class="pet">
+      <pre id="face">(^_^)</pre>
+      <p id="say">...</p>
+      <p id="why" class="small"></p>
+    </section>
+
+    <!-- Live numbers from the last line of history.csv -->
+    <section class="metrics">
+      <div class="metric"><span class="label">CPU</span><span id="v-cpu" class="value">-</span>
+        <div class="bar"><span id="bar-cpu"></span></div></div>
+      <div class="metric"><span class="label">MEM</span><span id="v-mem" class="value">-</span>
+        <div class="bar"><span id="bar-mem"></span></div></div>
+      <div class="metric"><span class="label">DISK</span><span id="v-disk" class="value">-</span>
+        <div class="bar"><span id="bar-disk"></span></div></div>
+      <div class="metric"><span class="label">LOAD</span><span id="v-load" class="value">-</span></div>
+      <div class="metric"><span class="label">TEMP</span><span id="v-temp" class="value">-</span></div>
+      <div class="metric"><span class="label">ZOMBIES</span><span id="v-extra" class="value">-</span></div>
+    </section>
+
+    <!-- From the brain: data/prediction.txt -->
+    <section>
+      <h2>Prediction (next 30 minutes)</h2>
+      <p id="prediction">No prediction yet.</p>
+    </section>
+
+    <!-- From data/alerts.log: the last 5 lines -->
+    <section>
+      <h2>Last 5 alerts</h2>
+      <ul id="alerts"><li>No alerts yet.</li></ul>
+    </section>
+
+    <!-- Buttons to preview every face without stressing the machine -->
+    <section class="preview">
+      <h2>Preview moods</h2>
+      <div id="preview-buttons"></div>
+    </section>
+
+    <p id="status" class="small"></p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
