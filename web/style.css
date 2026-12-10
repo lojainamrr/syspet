@@ -51,6 +51,8 @@ section {
 }
 #face {
    font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+ Stashed changes
   display: inline-block;
   text-align: left;
   font-size: 2rem;
