@@ -1,0 +1,92 @@
+/* SysPet face: styles. Each mood has its own colour (body[data-mood="..."]). */
+
+:root {
+  --bg: #f4f7f6;
+  --card: #ffffff;
+  --text: #1c2b36;
+  --muted: #5f6f7a;
+  --accent: #0f8a6d;       /* changed per mood below */
+  --accent-soft: #e3f3ee;
+}
+
+body[data-mood="happy"]    { --accent: #0f8a6d; --accent-soft: #e3f3ee; }
+body[data-mood="tired"]    { --accent: #c77700; --accent-soft: #fdf0dc; }
+body[data-mood="hungry"]   { --accent: #c2410c; --accent-soft: #fde9df; }
+body[data-mood="feverish"] { --accent: #b91c1c; --accent-soft: #fbe4e4; }
+body[data-mood="scared"]   { --accent: #5b3fc4; --accent-soft: #ebe6fb; }
+body[data-mood="worried"]  { --accent: #8a6d0f; --accent-soft: #f6efd2; }
+body[data-mood="sleeping"] { --accent: #2a64a8; --accent-soft: #e0ecf8; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.4s;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+h1 { text-align: center; margin: 0 0 16px; }
+h2 { font-size: 1rem; margin: 0 0 8px; color: var(--muted); }
+
+section {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.pet {
+  text-align: center;
+  background: var(--accent-soft);
+  border: 3px solid var(--accent);
+}
+
+#face {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 2rem
+line-height: 1.1;
+  margin: 8px 0;
+  color: var(--accent);
+}
+
+#say { font-size: 1.3rem; font-weight: 700; margin: 4px 0; }
+.small { font-size: 0.85rem; color: var(--muted); margin: 4px 0; }
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.metric { background: var(--bg); border-radius: 10px; padding: 10px; }
+.label { display: block; font-size: 0.75rem; color: var(--muted); letter-spacing: 1px; }
+.value { font-size: 1.5rem; font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+.bar { height: 8px; background: #d8e0e4; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.4s; }
+
+#alerts { list-style: none; padding: 0; margin: 0; }
+#alerts li { padding: 6px 0; border-bottom: 1px solid #e3e8ea; font-size: 0.95rem; }
+#alerts li:last-child { border-bottom: none; }
+#alerts .tag { font-weight: 700; color: var(--accent); margin-right: 6px; }
+
+#preview-buttons button {
+  font: inherit;
+  margin: 2px;
+  padding: 6px 12px;
+  border: 1px solid var(--accent);
+  background: var(--card);
+  color: var(--accent);
+  border-radius: 999px;
+  cursor: pointer;
+}
+#preview-buttons button:hover { background: var(--accent-soft); }
