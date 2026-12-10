@@ -49,11 +49,12 @@ section {
   background: var(--accent-soft);
   border: 3px solid var(--accent);
 }
-
 #face {
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: 2rem
-line-height: 1.1;
+   font-family: ui-monospace, Menlo, Consolas, monospace;
+  display: inline-block;
+  text-align: left;
+  font-size: 2rem;
+  line-height: 1.1;
   margin: 8px 0;
   color: var(--accent);
 }
