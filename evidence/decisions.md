@@ -43,4 +43,16 @@ Team: Lojain Amr, Karma Ahmed, Belal Ashraf
 
 ## Guard dog
 
-- **Options / Choice / Why:** to be written when the guard dog is built.
+- **Options:** (1) failed logins from `/var/log/auth.log`, (2) new listening ports with `ss`, (3) changed files with `sha256sum`, (4) unknown high-CPU processes with `ps`.
+- **Choice:** three watchers in one script, `guard/guard.sh`: new listening ports, changed files, and unknown busy processes.
+- **Why:** all three work for a normal user without root, and each one is easy to trigger live in the demo (open a new port, edit a file, start a busy program). We left out failed logins because Kali often has no `auth.log`, and a normal user usually cannot read it.
+- **How it learns what is normal:** when it starts, it waits 6 seconds so SysPet's own web port counts as normal. Then it records the listening ports and the `sha256sum` of the files it watches (our scripts, our web files, `/etc/passwd`, `/etc/hosts`). After that it only reports differences.
+- **Process rule:** a process barks when it uses 50 % CPU or more at two checks in a row and its name is not in the allowed list. Two checks in a row ignore short commands like `ps` or `awk`. `yes` is on the allowed list because it is our own stress tool, so the CPU demo makes the pet Tired and not Scared. To test this dog we use `sha256sum /dev/zero &`.
+- **What it does when it finds something:** one line `ts|security|reason` goes to `data/alerts.log`, once per event, and the pet turns Scared for 5 minutes.
+- **Limits:** `ps` shows the average CPU since a process started, so an old process that suddenly starts working hard is noticed slowly. Anything that was already running when the guard started counts as normal. It only watches the files in its list.
+- **Why no containers:** our TA told us not to use Docker, so instead everything runs as a normal user and the web server only listens on `127.0.0.1`.
+- **How we tested it:** (write the date here, and save a screenshot as `evidence/guard-test.png`)
+  1. `python3 -m http.server 9999 --bind 127.0.0.1 &` gave the alert `new listening port: tcp 127.0.0.1:9999`.
+  2. Adding a comment line to `collector/alert.sh` gave `watched files changed: collector/alert.sh`.
+  3. `sha256sum /dev/zero > /dev/null &` gave `unknown process 'sha256sum' ... is using ...% CPU`.
+  Each event gave exactly one alert, and the pet turned Scared.
