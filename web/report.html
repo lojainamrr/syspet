@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SysPet report</title>
+  <style>
+    /* ---------- colours ---------- */
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #1c2b36;
+      --muted: #5f6f7a;
+      --accent: #0f8a6d;
+      --line: #e3e8ea;
+      --cpu: #c77700;
+      --mem: #2a64a8;
+      --disk: #5b3fc4;
+      --load: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, Arial, sans-serif; background: var(--bg); color: var(--text); }
+
+    /* ---------- header band ---------- */
+    header { background: var(--accent); color: #fff; padding: 24px 16px; text-align: center; }
+    header h1 { margin: 0 0 4px; font-size: 1.8rem; }
+    header p { margin: 0; opacity: 0.9; }
+    header a { color: #fff; }
+
+    main { max-width: 900px; margin: 0 auto; padding: 16px 16px 48px; }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    h2 { font-size: 1.05rem; margin: 0 0 10px; color: var(--muted); }
+    .small { font-size: 0.85rem; color: var(--muted); }
+
+    /* ---------- big numbers ---------- */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .stat { background: var(--bg); border-radius: 10px; padding: 12px; }
+    .stat .label { display: block; font-size: 0.75rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+    .stat .value { font-size: 1.6rem; font-weight: 700; }
+    .stat .note { font-size: 0.8rem; color: var(--muted); }
+
+    /* ---------- tables ---------- */
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    .tag { font-weight: 700; }
+
+    /* ---------- charts ---------- */
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; font-size: 0.9rem; }
+    .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    svg.chart { width: 100%; height: auto; display: block; }
+    svg.chart text { font-size: 11px; fill: #5f6f7a; }
+    svg.chart .grid { stroke: #e3e8ea; stroke-width: 1; }
+    svg.chart .axis { stroke: #9aa7af; stroke-width: 1; }
+    svg.chart polyline { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+
+    .actions { text-align: center; margin: 12px 0; }
+    button { font: inherit; padding: 8px 16px; border: 1px solid var(--accent); background: #fff; color: var(--accent); border-radius: 999px; cursor: pointer; }
+    button:hover { background: #e3f3ee; }
+
+    /* ---------- printing / save as PDF ---------- */
+    @media print {
+      body { background: #fff; }
+      header { background: #fff; color: #000; border-bottom: 3px solid #000; }
+      header a, .actions { display: none; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title">SysPet report</h1>
+    <p id="period">Loading...</p>
+    <p><a href="index.html">&larr; back to the pet</a></p>
+  </header>
+
+  <main>
+    <!-- 1. the headline numbers -->
+    <section class="card">
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <!-- 2. summary table -->
+    <section class="card">
+      <h2>Summary of the period</h2>
+      <div class="scroll">
+        <table id="summary">
+          <thead><tr><th>Metric</th><th class="num">Now</th><th class="num">Lowest</th><th class="num">Average</th><th class="num">Highest</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. chart: CPU, memory, disk -->
+    <section class="card">
+      <h2>CPU, memory and disk (%)</h2>
+      <div class="legend">
+        <span><i style="background: var(--cpu)"></i>CPU</span>
+        <span><i style="background: var(--mem)"></i>Memory</span>
+        <span><i style="background: var(--disk)"></i>Disk</span>
+      </div>
+      <svg id="chart-percent" class="chart" viewBox="0 0 720 260"></svg>
+    </section>
+
+    <!-- 4. chart: load average -->
+    <section class="card">
+      <h2>Load average</h2>
+      <div class="legend"><span><i style="background: var(--load)"></i>Load (1 minute)</span></div>
+      <svg id="chart-load" class="chart" viewBox="0 0 720 200"></svg>
+    </section>
+
+    <!-- 5. alerts table -->
+    <section class="card">
+      <h2>Alerts in this period</h2>
+      <p class="small" id="alert-counts"></p>
+      <div class="scroll">
+        <table id="alerts">
+          <thead><tr><th>Time</th><th>Type</th><th>Reason</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="refresh">Refresh now</button>
+      <button id="print">Print / save as PDF</button>
+    </div>
+    <p class="small" id="footer" style="text-align:center"></p>
+  </main>
+
+  <script>
+    // ===================== SETTINGS =====================
+    const PET_NAME = "Besela";       // TODO: the same name as petName in app.js
+    const REFRESH_MS = 30000;        // the report updates itself every 30 seconds
+    // Use report.html?hours=3 to see more than the last hour
+    const HOURS = Number(new URLSearchParams(location.search).get("hours")) || 1;
+
+    const COLORS = { cpu: "#c77700", mem: "#2a64a8", disk: "#5b3fc4", load: "#b91c1c" };
+
+    // ===================== READING THE FILES =====================
+    async function getText(url) {
+      try {
+        const r = await fetch(url, { cache: "no-store" });
+        return r.ok ? await r.text() : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    // history.csv -> rows like {ts, cpu, mem, disk, load, temp, extra} (uses the header line)
+    function parseHistory(text) {
+      const lines = text.trim().split("\n");
+      if (lines.length < 2) return [];
+      const header = lines[0].split(",").map(s => s.trim());
+      return lines.slice(1).slice(-20000).map(line => {
+        const parts = line.split(",");
+        const row = {};
+        header.forEach((name, i) => { row[name] = Number(parts[i]); });
+        return row;
+      }).filter(r => Number.isFinite(r.ts));
+    }
+
+    // alerts.log -> {ts, tag, reason}, lines look like  ts|tag|reason
+    function parseAlerts(text) {
+      return text.trim().split("\n")
+        .filter(line => line.includes("|"))
+        .map(line => {
+          const [ts, tag, ...rest] = line.split("|");
+          return { ts: Number(ts), tag: (tag || "").trim(), reason: rest.join("|").trim() };
+        })
+        .filter(a => Number.isFinite(a.ts));
+    }
+
+    // ===================== MATHS =====================
+    // min / average / max / latest of one column, and when the maximum happened
+    function stats(rows, key) {
+      let min = Infinity, max = -Infinity, sum = 0, n = 0, maxTs = null;
+      rows.forEach(r => {
+        const v = r[key];
+        if (!Number.isFinite(v)) return;
+        if (v < min) min = v;
+        if (v > max) { max = v; maxTs = r.ts; }
+        sum += v; n++;
+      });
+      if (n === 0) return null;
+      return { min, max, avg: sum / n, last: rows[rows.length - 1][key], maxTs };
+    }
+
+    function clock(ts, withSeconds) {
+      const opts = { hour: "2-digit", minute: "2-digit" };
+      if (withSeconds) opts.second = "2-digit";
+      return new Date(ts * 1000).toLocaleTimeString([], opts);
+    }
+    const r1 = v => (Math.round(v * 10) / 10).toString();
+
+    // ===================== DRAWING =====================
+    const NS = "http://www.w3.org/2000/svg";
+    function el(name, attrs, text) {
+      const e = document.createElementNS(NS, name);
+      Object.keys(attrs || {}).forEach(k => e.setAttribute(k, attrs[k]));
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+
+    // Draw a line chart in an <svg>. series = [{key, color}], yMax = top of the y axis
+    function drawChart(svg, rows, series, yMax, unit) {
+      svg.textContent = "";
+      const vb = svg.getAttribute("viewBox").split(" ").map(Number);
+      const W = vb[2], H = vb[3];
+      const L = 44, R = 12, T = 10, B = 26;                     // margins
+      if (rows.length < 2) {
+        svg.appendChild(el("text", { x: W / 2, y: H / 2, "text-anchor": "middle" }, "Not enough data to draw a chart yet"));
+        return;
+      }
+      const t0 = rows[0].ts, t1 = rows[rows.length - 1].ts;
+      const x = ts => L + (ts - t0) / Math.max(1, t1 - t0) * (W - L - R);
+      const y = v => T + (1 - Math.min(v, yMax) / yMax) * (H - T - B);
+
+      // horizontal grid lines + y labels
+      for (let i = 0; i <= 4; i++) {
+        const v = yMax * i / 4;
+        svg.appendChild(el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "grid" }));
+        svg.appendChild(el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, r1(v) + unit));
+      }
+      // time labels on the x axis
+      for (let i = 0; i <= 4; i++) {
+        const ts = t0 + (t1 - t0) * i / 4;
+        svg.appendChild(el("text", { x: x(ts), y: H - 8, "text-anchor": i === 0 ? "start" : (i === 4 ? "end" : "middle") }, clock(ts)));
+      }
+      svg.appendChild(el("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, class: "axis" }));
+
+      // one line per series
+      series.forEach(s => {
+        const pts = rows.filter(r => Number.isFinite(r[s.key])).map(r => x(r.ts).toFixed(1) + "," + y(r[s.key]).toFixed(1));
+        svg.appendChild(el("polyline", { points: pts.join(" "), stroke: s.color }));
+      });
+    }
+
+    // ===================== FILLING THE PAGE =====================
+    function cell(tr, text, cls) {
+      const td = document.createElement("td");
+      if (cls) td.className = cls;
+      td.textContent = text;            // text only, never HTML
+      tr.appendChild(td);
+      return td;
+    }
+
+    function renderStats(rows, alerts) {
+      const box = document.getElementById("stats");
+      box.textContent = "";
+      const cpu = stats(rows, "cpu");
+      const items = [
+        ["Measurements", String(rows.length), "in this period"],
+        ["Average CPU", r1(cpu.avg) + " %", "lowest " + r1(cpu.min) + " %"],
+        ["Peak CPU", r1(cpu.max) + " %", "at " + clock(cpu.maxTs, true)],
+        ["Alerts", String(alerts.length), "in this period"]
+      ];
+      items.forEach(([label, value, note]) => {
+        const d = document.createElement("div");
+        d.className = "stat";
+        [["label", label, "span"], ["value", value, "span"], ["note", note, "span"]].forEach(([cls, txt, tag]) => {
+          const e = document.createElement(tag);
+          e.className = cls; e.textContent = txt; d.appendChild(e);
+        });
+        box.appendChild(d);
+      });
+    }
+
+    function renderSummary(rows) {
+      const tbody = document.querySelector("#summary tbody");
+      tbody.textContent = "";
+      const list = [
+        ["CPU", "cpu", " %"], ["Memory", "mem", " %"], ["Disk", "disk", " %"],
+        ["Load average", "load", ""], ["Zombie processes", "extra", ""]
+      ];
+      list.forEach(([name, key, unit]) => {
+        const s = stats(rows, key);
+        if (!s) return;
+        const tr = document.createElement("tr");
+        cell(tr, name);
+        cell(tr, r1(s.last) + unit, "num");
+        cell(tr, r1(s.min) + unit, "num");
+        cell(tr, r1(s.avg) + unit, "num");
+        cell(tr, r1(s.max) + unit, "num");
+        tbody.appendChild(tr);
+      });
+      const temp = stats(rows, "temp");
+      const tr = document.createElement("tr");
+      cell(tr, "Temperature");
+      if (temp && temp.max > 0) {
+        cell(tr, r1(temp.last) + " C", "num"); cell(tr, r1(temp.min) + " C", "num");
+        cell(tr, r1(temp.avg) + " C", "num");  cell(tr, r1(temp.max) + " C", "num");
+      } else {
+        const td = cell(tr, "no sensor (virtual machine)", "num");
+        td.colSpan = 4;
+      }
+      tbody.appendChild(tr);
+    }
+
+    function renderAlerts(alerts) {
+      const tbody = document.querySelector("#alerts tbody");
+      tbody.textContent = "";
+      const counts = {};
+      alerts.forEach(a => { counts[a.tag] = (counts[a.tag] || 0) + 1; });
+      const text = Object.keys(counts).map(t => t + ": " + counts[t]).join("   |   ");
+      document.getElementById("alert-counts").textContent = text ? "Count by type  -  " + text : "";
+
+      if (alerts.length === 0) {
+        const tr = document.createElement("tr");
+        const td = cell(tr, "No alerts in this period. All quiet.");
+        td.colSpan = 3;
+        tbody.appendChild(tr);
+        return;
+      }
+      alerts.slice(-15).reverse().forEach(a => {      // newest 15
+        const tr = document.createElement("tr");
+        cell(tr, clock(a.ts, true));
+        cell(tr, a.tag, "tag");
+        cell(tr, a.reason);
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function load() {
+      const [h, a] = await Promise.all([getText("data/history.csv"), getText("data/alerts.log")]);
+      const nowSec = Math.floor(Date.now() / 1000);
+      const from = nowSec - HOURS * 3600;
+      const rows = parseHistory(h).filter(r => r.ts >= from);
+      const alerts = parseAlerts(a).filter(x => x.ts >= from);
+
+      document.getElementById("title").textContent = PET_NAME + "'s report";
+      document.title = PET_NAME + " report";
+      document.getElementById("footer").textContent = "Generated at " + clock(nowSec, true) + " from data/history.csv and data/alerts.log";
+
+      if (rows.length === 0) {
+        document.getElementById("period").textContent = "No measurements in the last " + (HOURS === 1 ? "hour" : HOURS + " hours") + ". Is the collector running? (./start.sh)";
+        document.getElementById("stats").textContent = "";
+        document.querySelector("#summary tbody").textContent = "";
+        document.querySelector("#alerts tbody").textContent = "";
+        drawChart(document.getElementById("chart-percent"), [], [], 100, "%");
+        drawChart(document.getElementById("chart-load"), [], [], 1, "");
+        return;
+      }
+
+      document.getElementById("period").textContent =
+        "Last " + (HOURS === 1 ? "hour" : HOURS + " hours") + ": " + clock(rows[0].ts) + " to " + clock(rows[rows.length - 1].ts);
+
+      renderStats(rows, alerts);
+      renderSummary(rows);
+
+      drawChart(document.getElementById("chart-percent"), rows,
+        [{ key: "cpu", color: COLORS.cpu }, { key: "mem", color: COLORS.mem }, { key: "disk", color: COLORS.disk }], 100, "%");
+
+      const loadMax = Math.max(1, Math.ceil(stats(rows, "load").max * 1.2 * 4) / 4);
+      drawChart(document.getElementById("chart-load"), rows, [{ key: "load", color: COLORS.load }], loadMax, "");
+
+      renderAlerts(alerts);
+    }
+
+    document.getElementById("refresh").addEventListener("click", load);
+    document.getElementById("print").addEventListener("click", () => window.print());
+    load();
+    setInterval(load, REFRESH_MS);
+  </script>
+</body>
+</html>
