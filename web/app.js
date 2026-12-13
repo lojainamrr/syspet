@@ -29,31 +29,31 @@ const MOODS = {
   happy: { face: String.raw` U\_____/U
   | ^ ^ |
   |  w  |
-   \___/`, say: "Woof! I feel great! Nothing is burning." },
+   \___/`, say: "yaaaaaaayyyyy mafesh haga bayzaaaa :)!" },
   tired: { face: String.raw` U\_____/U  z
   | - - |
   |  _  |
-   \___/`, say: "Pant, pant... the CPU is running me ragged." },
+   \___/`, say: "ana te3bt ml cpu 3amala alef." },
   hungry: { face: String.raw` U\_____/U
   | o o |
   |  o  |
-   \___/~`, say: "Woof... my bowl (the disk) is almost full." },
+   \___/~`, say: "fadooli makan l aklii. el disk malyaan!!" },
   feverish: { face: String.raw` U\_____/U
   | > < |'
   |  ~  |
-   \___/`, say: "Hot, hot, hot! I have a fever!" },
+   \___/`, say: "Hot, hot, hot!!!!" },
   scared: { face: String.raw` U\_____/U
   | O O |
   |  O  |
-   \___/ !`, say: "GRRR! Something suspicious is sniffing around!" },
+   \___/ !`, say: "wooofff, fe haga ghalat hena !" },
   worried: { face: String.raw` U\_____/U
   | . . |
   |  n  |
-   \___/ ?`, say: "My ears are twitching... trouble in the next 30 minutes." },
+   \___/ ?`, say: "besela khayfaaa. fe haga hathsal orayeb." },
   sleeping: { face: String.raw` U\_____/U  zZz
   | u u |
   |  w  |
-   \___/`, say: "Zzz... it is quiet, so I am napping." }
+   \___/`, say: "shhhh besela ayz tenam .zzz!" }
 };
 
 // ===================== 3. READING THE FILES =====================
