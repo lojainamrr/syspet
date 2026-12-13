@@ -26,16 +26,34 @@ const CONFIG = {
 // TODO: replace the faces and sentences with your own creature's.
 // The README must say who drew which face (each member draws at least one).
 const MOODS = {
-  happy:    { face: String.raw` U\_____/U
+  happy: { face: String.raw` U\_____/U
   | ^ ^ |
   |  w  |
    \___/`, say: "Woof! I feel great! Nothing is burning." },
-  tired:    { face: "U-w-Uz", say: "I am tired... the CPU is working hard." },
-  hungry:   { face: "U'w'U~", say: "I am hungry... my disk is almost full." },
-  feverish: { face: "U>w<U",  say: "I have a fever! Something is wrong inside." },
-  scared:   { face: "UOwOU!", say: "Something suspicious is happening!" },
-  worried:  { face: "U.w.U?", say: "I feel trouble coming in the next 30 minutes." },
-  sleeping: { face: "Uu.uU",  say: "Zzz... it is quiet, I am sleeping." }
+  tired: { face: String.raw` U\_____/U  z
+  | - - |
+  |  _  |
+   \___/`, say: "Pant, pant... the CPU is running me ragged." },
+  hungry: { face: String.raw` U\_____/U
+  | o o |
+  |  o  |
+   \___/~`, say: "Woof... my bowl (the disk) is almost full." },
+  feverish: { face: String.raw` U\_____/U
+  | > < |'
+  |  ~  |
+   \___/`, say: "Hot, hot, hot! I have a fever!" },
+  scared: { face: String.raw` U\_____/U
+  | O O |
+  |  O  |
+   \___/ !`, say: "GRRR! Something suspicious is sniffing around!" },
+  worried: { face: String.raw` U\_____/U
+  | . . |
+  |  n  |
+   \___/ ?`, say: "My ears are twitching... trouble in the next 30 minutes." },
+  sleeping: { face: String.raw` U\_____/U  zZz
+  | u u |
+  |  w  |
+   \___/`, say: "Zzz... it is quiet, so I am napping." }
 };
 
 // ===================== 3. READING THE FILES =====================
